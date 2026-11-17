@@ -1,0 +1,57 @@
+<resources>
+    <style name="Theme.ModelX" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorPrimaryDark">@color/brand_dark</item>
+        <item name="colorPrimaryContainer">@color/tonal_bg</item>
+        <item name="colorOnPrimaryContainer">@color/tonal_ink</item>
+        <item name="colorSecondary">@color/brand_violet</item>
+        <item name="colorSecondaryContainer">@color/tonal_bg</item>
+        <item name="colorOnSecondaryContainer">@color/tonal_ink</item>
+        <item name="colorTertiary">@color/brand_violet</item>
+        <item name="colorSurfaceVariant">@color/tonal_bg</item>
+        <item name="android:colorBackground">@color/app_bg</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/ink_2</item>
+        <item name="colorOutline">@color/hairline</item>
+        <item name="colorOutlineVariant">@color/hairline</item>
+        <item name="android:statusBarColor">@color/app_bg</item>
+        <item name="android:navigationBarColor">@color/app_bg</item>
+        <item name="android:windowLightStatusBar">@bool/light_status</item>
+        <item name="materialCardViewStyle">@style/Card.ModelX</item>
+        <item name="toolbarStyle">@style/Toolbar.ModelX</item>
+    </style>
+
+    <style name="Card.ModelX" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">18dp</item>
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="strokeColor">@color/hairline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="Toolbar.ModelX" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@color/app_bg</item>
+        <item name="titleTextAppearance">@style/ToolbarTitle.ModelX</item>
+    </style>
+
+    <style name="ToolbarTitle.ModelX" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <style name="SectionLabel" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">@color/ink_2</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <style name="Badge" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:background">@drawable/badge_bg</item>
+        <item name="android:textColor">@color/tonal_ink</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:paddingVertical">3dp</item>
+    </style>
+</resources>

@@ -1,0 +1,23 @@
+<resources>
+    <!-- Brand (night: softer sage-green so it doesn't glare) -->
+    <color name="brand">#57A983</color>
+    <color name="brand_dark">#3E7F60</color>
+    <color name="brand_violet">#7FB79C</color>
+
+    <!-- Surfaces & ink (night, low-blue charcoal with green tint) -->
+    <color name="app_bg">#151815</color>
+    <color name="surface">#1E231F</color>
+    <color name="surface_2">#1A1E1A</color>
+    <color name="chat_bg">#111411</color>
+    <color name="bubble_ai">#232924</color>
+    <color name="bubble_me">#2E4A36</color>
+    <color name="bubble_me_ink">#DCE8DC</color>
+    <color name="ink">#DDE2DA</color>
+    <color name="ink_2">#97A096</color>
+    <color name="hairline">#2C322C</color>
+    <color name="tonal_bg">#24332A</color>
+    <color name="tonal_ink">#A9D8BD</color>
+    <color name="success">#4ADE80</color>
+    <color name="danger">#E8907F</color>
+    <color name="on_primary">#0E1A14</color>
+</resources>

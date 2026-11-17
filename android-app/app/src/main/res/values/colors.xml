@@ -1,0 +1,24 @@
+<resources>
+    <!-- Brand: deep evergreen (premium, eye-friendly) -->
+    <color name="brand">#2E7D5B</color>
+    <color name="brand_dark">#235F46</color>
+    <color name="brand_violet">#5F9C84</color>
+    <color name="ic_bg">#12332A</color>
+
+    <!-- Surfaces & ink (day, warm paper tones) -->
+    <color name="app_bg">#F2F1EB</color>
+    <color name="surface">#FCFBF7</color>
+    <color name="surface_2">#F8F7F1</color>
+    <color name="chat_bg">#E9E8E1</color>
+    <color name="bubble_ai">#FFFFFF</color>
+    <color name="bubble_me">#A5E39B</color>
+    <color name="bubble_me_ink">#1E241F</color>
+    <color name="ink">#252825</color>
+    <color name="ink_2">#6E756E</color>
+    <color name="hairline">#E2E0D6</color>
+    <color name="tonal_bg">#E1EDE5</color>
+    <color name="tonal_ink">#245C46</color>
+    <color name="success">#16A34A</color>
+    <color name="danger">#C24B3A</color>
+    <color name="on_primary">#FFFFFF</color>
+</resources>
