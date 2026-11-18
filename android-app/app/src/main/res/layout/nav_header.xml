@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="180dp"
+    android:background="@drawable/bg_drawer" android:gravity="bottom"
+    android:orientation="vertical" android:padding="20dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="⚡" android:textSize="34sp"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/app_name" android:textColor="#FFFFFF"
+        android:textSize="24sp" android:textStyle="bold" android:letterSpacing="0.02"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/tagline" android:textColor="#D6DAFF"
+        android:textSize="12sp" android:letterSpacing="0.06" android:layout_marginTop="2dp"/>
+</LinearLayout>
