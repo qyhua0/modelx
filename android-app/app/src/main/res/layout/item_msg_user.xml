@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User row: bubble right-aligned, avatar right. WeChat style. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:paddingHorizontal="12dp" android:paddingVertical="8dp"
+    android:baselineAligned="false">
+    <LinearLayout android:id="@+id/col" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="36dp"
+        android:layout_marginEnd="8dp" android:gravity="end">
+        <TextView android:id="@+id/bubble" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:maxWidth="295dp" android:paddingHorizontal="14dp" android:paddingVertical="10dp"
+            android:lineSpacingExtra="3dp" android:textIsSelectable="true" android:textSize="15sp"
+            android:background="@drawable/bubble_user" android:textColor="@color/bubble_me_ink"/>
+        <TextView android:id="@+id/meta" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="10sp" android:textColor="@color/ink_2" android:paddingHorizontal="6dp" android:paddingTop="2dp"/>
+    </LinearLayout>
+    <TextView android:id="@+id/avatarR" android:layout_width="34dp" android:layout_height="34dp"
+        android:background="@drawable/bg_avatar_user" android:gravity="center"
+        android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp"
+        android:layout_gravity="top" android:layout_marginTop="2dp"/>
+</LinearLayout>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:background="@color/chat_bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingHorizontal="12dp" android:paddingTop="4dp"
+        android:gravity="center_vertical">
+        <com.google.android.material.button.MaterialButton style="@style/Widget.Material3.Button.TonalButton"
+            android:id="@+id/btnSessions" android:layout_width="46dp" android:layout_height="wrap_content"
+            app:cornerRadius="20dp" android:paddingStart="12dp" android:paddingEnd="12dp"
+            android:textSize="12sp" android:text="@string/sessions_short"/>
+        <com.google.android.material.button.MaterialButton style="@style/Widget.Material3.Button.TonalButton"
+            android:id="@+id/chipPal" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:singleLine="true" android:ellipsize="end" app:cornerRadius="20dp"
+            android:paddingStart="12dp" android:paddingEnd="12dp" android:textSize="11sp" android:text="Pal"/>
+        <com.google.android.material.button.MaterialButton style="@style/Widget.Material3.Button.TonalButton"
+            android:id="@+id/chipModel" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:singleLine="true" android:ellipsize="middle" app:cornerRadius="20dp"
+            android:paddingStart="14dp" android:paddingEnd="14dp" android:textSize="11sp" android:text="@string/no_model_loaded"/>
+        <com.google.android.material.button.MaterialButton style="@style/Widget.Material3.Button.TonalButton"
+            android:id="@+id/btnNewChat" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" app:cornerRadius="20dp" android:paddingStart="14dp" android:paddingEnd="14dp"
+            android:textSize="11sp" android:text="@string/new_chat"/>
+    </LinearLayout>
+    <TextView android:id="@+id/status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal" android:layout_marginTop="4dp"
+        android:background="@drawable/bg_status" android:paddingHorizontal="12dp" android:paddingVertical="4dp"
+        android:textColor="@color/tonal_ink" android:textSize="11sp" android:visibility="gone"/>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/list"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:clipToPadding="false" android:paddingTop="10dp" android:paddingBottom="6dp"/>
+        <LinearLayout android:id="@+id/emptyState" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:orientation="vertical" android:gravity="center" android:paddingHorizontal="48dp" android:visibility="gone">
+            <TextView android:layout_width="96dp" android:layout_height="96dp"
+                android:background="@drawable/bg_hero" android:gravity="center"
+                android:text="🤖" android:textSize="44sp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="18dp" android:text="@string/welcome_title"
+                android:textColor="@color/ink" android:textSize="20sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="@string/welcome_sub"
+                android:textColor="@color/ink_2" android:textSize="13sp" android:gravity="center"
+                android:lineSpacingExtra="4dp"/>
+        </LinearLayout>
+    </FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:padding="10dp" android:gravity="bottom">
+        <EditText android:id="@+id/input" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="48dp" android:maxHeight="140dp" android:maxLines="6"
+            android:background="@drawable/bg_input" android:hint="@string/hint_type"
+            android:paddingHorizontal="18dp" android:paddingVertical="12dp"
+            android:textColor="@color/ink" android:textColorHint="@color/ink_2"
+            android:inputType="textCapSentences|textMultiLine"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSend"
+            style="@style/Widget.Material3.Button.IconButton.Filled"
+            android:layout_width="52dp" android:layout_height="52dp" android:insetTop="0dp" android:insetBottom="0dp"
+            android:layout_marginStart="8dp" app:cornerRadius="26dp" app:icon="@drawable/ic_send"
+            app:iconGravity="textStart" android:contentDescription="@string/send"/>
+    </LinearLayout>
+</LinearLayout>
