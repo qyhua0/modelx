@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/app_bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingBottom="24dp">
+
+        <TextView style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:layout_marginBottom="8dp" android:text="@string/sec_sampling"/>
+        <com.google.android.material.card.MaterialCardView style="@style/Card.ModelX"
+            android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="14dp">
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/settings_temp">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etTemp"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:hint="@string/settings_topk">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etTopK"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:hint="@string/settings_topp">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etTopP"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:hint="@string/settings_minp">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etMinP"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:hint="@string/settings_repeat">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etRepeat"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal"/>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:text="@string/sec_runtime"/>
+        <com.google.android.material.card.MaterialCardView style="@style/Card.ModelX"
+            android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="14dp">
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/settings_ctx">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etCtx"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:hint="@string/settings_threads">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etThreads"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number"/>
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swMmap"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="10dp" android:text="@string/settings_mmap"/>
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swOffload"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="10dp" android:text="@string/settings_auto_offload"/>
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swReload"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="10dp" android:text="@string/settings_auto_reload"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:text="@string/sec_source"/>
+        <com.google.android.material.card.MaterialCardView style="@style/Card.ModelX"
+            android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="14dp">
+                <Spinner android:id="@+id/spEndpoint" android:layout_width="match_parent" android:layout_height="48dp"/>
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:hint="@string/settings_token">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/etToken"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPassword"/>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:text="@string/sec_device"/>
+        <com.google.android.material.card.MaterialCardView style="@style/Card.ModelX"
+            android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="14dp">
+                <TextView android:id="@+id/device" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="12sp" android:textColor="@color/ink_2" android:lineSpacingExtra="3dp"/>
+                <TextView android:id="@+id/about" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="12sp" android:textColor="@color/ink_2" android:layout_marginTop="10dp" android:lineSpacingExtra="3dp"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSave"
+            android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="20dp"
+            app:cornerRadius="26dp" android:textStyle="bold" android:text="@string/save"/>
+    </LinearLayout>
+</ScrollView>
