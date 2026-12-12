@@ -14,11 +14,13 @@ import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
 import cc.modelx.app.R
 import cc.modelx.app.data.Settings
+import cc.modelx.app.net.ApiServer
 import cc.modelx.app.util.Util
 
 class SettingsFragment : Fragment() {
@@ -58,6 +60,51 @@ class SettingsFragment : Fragment() {
         spEndpoint.setSelection(if (st.hfEndpoint == Settings.ENDPOINT_MIRROR) 1 else 0)
         etToken.setText(st.hfToken)
 
+        val spTheme = view.findViewById<Spinner>(R.id.spTheme)
+        spTheme.adapter = ArrayAdapter(
+            requireContext(), android.R.layout.simple_spinner_dropdown_item,
+            arrayOf(getString(R.string.theme_follow), getString(R.string.theme_light), getString(R.string.theme_dark))
+        )
+        spTheme.setSelection(
+            when (st.themeMode) {
+                AppCompatDelegate.MODE_NIGHT_NO -> 1
+                AppCompatDelegate.MODE_NIGHT_YES -> 2
+                else -> 0
+            }
+        )
+        val spFont = view.findViewById<Spinner>(R.id.spFont)
+        spFont.adapter = ArrayAdapter(
+            requireContext(), android.R.layout.simple_spinner_dropdown_item,
+            arrayOf(getString(R.string.font_normal), getString(R.string.font_large), getString(R.string.font_xlarge))
+        )
+        spFont.setSelection(when {
+            st.chatFontScale >= 1.25f -> 2
+            st.chatFontScale >= 1.1f -> 1
+            else -> 0
+        })
+        val swApi = view.findViewById<MaterialSwitch>(R.id.swApi)
+        swApi.isChecked = st.apiEnabled
+        val tvApiAddr = view.findViewById<TextView>(R.id.tvApiAddr)
+        fun refreshApiAddr() {
+            if (!swApi.isChecked) {
+                tvApiAddr.text = ""
+                return
+            }
+            val ip = ApiServer.lanAddress(requireContext())
+            tvApiAddr.text = if (ip != null) "http://$ip:${ApiServer.PORT}/v1" else ":${ApiServer.PORT}/v1"
+        }
+        swApi.setOnCheckedChangeListener { _, _ -> refreshApiAddr() }
+        refreshApiAddr()
+        // API 密钥：可粘贴、可随机生成，保存后生效（空 = 不鉴权）。
+        val etApiKey = view.findViewById<EditText>(R.id.etApiKey)
+        etApiKey.setText(st.apiKey)
+        view.findViewById<MaterialButton>(R.id.btnGenKey).setOnClickListener {
+            val b = ByteArray(16)
+            java.security.SecureRandom().nextBytes(b)
+            val hex = b.joinToString("") { "%02x".format(it) }
+            etApiKey.setText("sk-modelx-" + hex)
+        }
+
         view.findViewById<TextView>(R.id.device).text = Util.deviceSummary(requireContext())
         view.findViewById<TextView>(R.id.about).text = getString(R.string.about, cc.modelx.app.BuildConfig.VERSION_NAME, "b12431")
 
@@ -74,6 +121,23 @@ class SettingsFragment : Fragment() {
             st.autoReload = swReload.isChecked
             st.hfEndpoint = spEndpoint.selectedItem as String
             st.hfToken = etToken.text.toString().trim()
+            val newTheme = when (spTheme.selectedItemPosition) {
+                1 -> AppCompatDelegate.MODE_NIGHT_NO
+                2 -> AppCompatDelegate.MODE_NIGHT_YES
+                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            }
+            if (newTheme != st.themeMode) {
+                st.themeMode = newTheme
+                AppCompatDelegate.setDefaultNightMode(newTheme)
+            }
+            st.chatFontScale = when (spFont.selectedItemPosition) {
+                1 -> 1.15f
+                2 -> 1.3f
+                else -> 1.0f
+            }
+            st.apiEnabled = swApi.isChecked
+            st.apiKey = etApiKey.text.toString().trim()
+            if (swApi.isChecked) ApiServer.start(requireContext()) else ApiServer.stop()
             Toast.makeText(requireContext(), R.string.settings_saved, Toast.LENGTH_SHORT).show()
         }
     }

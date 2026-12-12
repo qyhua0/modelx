@@ -19,6 +19,14 @@
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
     <string name="hf_search">Search Hugging Face</string>
+    <string name="hot_models">🔥 Trending</string>
+    <string name="compat_ok">✓ Compatible (%1$s)</string>
+    <string name="compat_no">✕ Incompatible (%1$s)</string>
+    <string name="compat_checking">Checking compatibility…</string>
+    <string name="compat_unknown">Compatibility unknown</string>
+    <string name="compat_vlm">Incompatible: multimodal model, not supported yet</string>
+    <string name="incompatible_download_title">Model incompatible</string>
+    <string name="incompatible_download_msg">%1$s uses the %2$s architecture, which is not supported by the built-in engine — it will fail to load after download. Download anyway?</string>
     <string name="hf_search_hint">GGUF model search…</string>
     <string name="copy">Copy</string>
     <string name="regenerate">Regenerate</string>
@@ -100,4 +108,30 @@ A damaged download or too-small RAM usually causes this. You can delete and re-d
     <string name="cancel_download">Cancel %1$s%%</string>
     <string name="no_sessions">No sessions yet</string>
     <string name="session_count_n">%1$d messages</string>
+    <string name="press_again_to_exit">Press Back again to exit</string>
+    <string name="export_chat">Export &amp; share</string>
+    <string name="export_empty">Nothing to export</string>
+    <string name="session_params">Session parameters</string>
+    <string name="params_saved">Session parameters saved</string>
+    <string name="params_cleared">Using global defaults</string>
+    <string name="use_global">Use global</string>
+    <string name="hint_temp">temperature</string>
+    <string name="hint_topk">top_k</string>
+    <string name="hint_topp">top_p</string>
+    <string name="hint_minp">min_p</string>
+    <string name="hint_maxtokens">max_tokens</string>
+    <string name="search_hint">Search in this chat…</string>
+    <string name="sec_appearance">Appearance &amp; API</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_follow">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_font">Chat font size</string>
+    <string name="font_normal">Normal</string>
+    <string name="font_large">Large</string>
+    <string name="font_xlarge">Extra large</string>
+    <string name="settings_api">Local OpenAI-compatible API (port 18180)</string>
+    <string name="api_key_label">API key (empty = no auth)</string>
+    <string name="api_key_hint">Empty, or paste/generate a key</string>
+    <string name="api_key_generate">Generate</string>
 </resources>

@@ -81,6 +81,36 @@
         </com.google.android.material.card.MaterialCardView>
 
         <TextView style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:text="@string/sec_appearance"/>
+        <com.google.android.material.card.MaterialCardView style="@style/Card.ModelX"
+            android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/settings_theme" android:textSize="13sp" android:textColor="@color/ink"/>
+                <Spinner android:id="@+id/spTheme" android:layout_width="match_parent" android:layout_height="48dp"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:text="@string/settings_font" android:textSize="13sp" android:textColor="@color/ink"/>
+                <Spinner android:id="@+id/spFont" android:layout_width="match_parent" android:layout_height="48dp"/>
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swApi"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="10dp" android:text="@string/settings_api"/>
+                <TextView android:id="@+id/tvApiAddr" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="12sp" android:textColor="@color/ink_2" android:textIsSelectable="true"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:text="@string/api_key_label" android:textSize="13sp" android:textColor="@color/ink"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                    <EditText android:id="@+id/etApiKey" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:hint="@string/api_key_hint" android:inputType="textVisiblePassword" android:textSize="13sp"
+                        android:autofillHints="" android:textIsSelectable="true"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnGenKey"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/api_key_generate"/>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView style="@style/SectionLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:text="@string/sec_device"/>
         <com.google.android.material.card.MaterialCardView style="@style/Card.ModelX"
             android:layout_width="match_parent" android:layout_height="wrap_content">

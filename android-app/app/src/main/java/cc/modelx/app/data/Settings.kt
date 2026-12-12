@@ -59,6 +59,23 @@ class Settings private constructor(ctx: Context) {
     var autoReload: Boolean
         get() = p.getBoolean("auto_reload", true)
         set(v) { p.edit().putBoolean("auto_reload", v).apply() }
+    // 外观：-1 跟随系统 / 1 浅色 / 2 深色（与 AppCompatDelegate 常量对齐）。
+    var themeMode: Int
+        get() = p.getInt("theme_mode", -1)
+        set(v) { p.edit().putInt("theme_mode", v).apply() }
+    // 聊天气泡字号倍率。
+    var chatFontScale: Float
+        get() = p.getFloat("chat_font_scale", 1.0f)
+        set(v) { p.edit().putFloat("chat_font_scale", v).apply() }
+    // 本机 OpenAI 兼容 API 服务开关。
+    var apiEnabled: Boolean
+        get() = p.getBoolean("api_enabled", false)
+        set(v) { p.edit().putBoolean("api_enabled", v).apply() }
+
+    // 本机 API 访问密钥；空 = 不鉴权（局域网裸奔）。
+    var apiKey: String
+        get() = p.getString("api_key", "") ?: ""
+        set(v) { p.edit().putString("api_key", v).apply() }
 
     fun sampling(): Engine.Sampling {
         val s = Engine.Sampling()
