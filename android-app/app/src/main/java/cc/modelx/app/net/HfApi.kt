@@ -37,7 +37,21 @@ object HfApi {
         val out = ArrayList<HfRepo>()
         for (i in 0 until arr.length()) {
             val o = arr.getJSONObject(i)
-            out.add(HfRepo(o.getString("modelId"), o.optInt("downloads")))
+            val id = o.optString("id").ifEmpty { o.optString("modelId") }
+            if (id.isNotEmpty()) out.add(HfRepo(id, o.optInt("downloads")))
+        }
+        return out
+    }
+
+    /** 热门趋势榜（trendingScore 排序）的 GGUF 仓库。 */
+    fun trendingRepos(token: String?, endpoint: String): List<HfRepo> {
+        val url = "$endpoint/api/models?filter=gguf&sort=trendingScore&direction=-1&limit=30"
+        val arr = JSONObject(get(url, token).let { wrap(it) }).getJSONArray("items")
+        val out = ArrayList<HfRepo>()
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            val id = o.optString("id").ifEmpty { o.optString("modelId") }
+            if (id.isNotEmpty()) out.add(HfRepo(id, o.optInt("downloads")))
         }
         return out
     }

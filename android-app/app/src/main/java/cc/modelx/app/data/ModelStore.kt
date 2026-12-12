@@ -19,6 +19,8 @@ data class ModelEntry(
     val file: String,
     val rec: String,
     val builtin: Boolean,
+    // 多分片 GGUF（形如 xxx.00001-of-00005.gguf）按顺序存全部分片文件名；单文件时为空。
+    val parts: List<String> = emptyList(),
 )
 
 class ModelStore private constructor(private val ctx: Context) {
@@ -57,11 +59,13 @@ class ModelStore private constructor(private val ctx: Context) {
             val arr = JSONArray(f.readText())
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
+                val parts = ArrayList<String>()
+                o.optJSONArray("parts")?.let { pa -> for (j in 0 until pa.length()) parts.add(pa.getString(j)) }
                 custom.add(
                     ModelEntry(
                         o.getString("id"), o.getString("name"), o.optString("quant", ""),
                         o.optLong("bytes"), o.getString("repo"), o.getString("file"),
-                        o.optString("rec", ""), false
+                        o.optString("rec", ""), false, parts
                     )
                 )
             }
@@ -69,16 +73,25 @@ class ModelStore private constructor(private val ctx: Context) {
         }
     }
 
-    fun addCustom(repo: String, file: String, bytes: Long, quant: String) {
+    fun addCustom(repo: String, file: String, bytes: Long, quant: String, parts: List<String> = emptyList()) {
         val id = (repo + "_" + file).hashCode().toString()
         if (all().any { it.id == id }) return
         val name = repo.substringAfter('/') + " · " + file
-        custom.add(ModelEntry(id, name, quant, bytes, repo, file, "", false))
+        custom.add(ModelEntry(id, name, quant, bytes, repo, file, "", false, parts))
+        persistCustom()
+    }
+
+    private fun persistCustom() {
         val arr = JSONArray()
         for (m in custom) {
             val o = JSONObject()
             o.put("id", m.id); o.put("name", m.name); o.put("quant", m.quant)
             o.put("bytes", m.bytes); o.put("repo", m.repo); o.put("file", m.file); o.put("rec", m.rec)
+            if (m.parts.isNotEmpty()) {
+                val pa = JSONArray()
+                m.parts.forEach { pa.put(it) }
+                o.put("parts", pa)
+            }
             arr.put(o)
         }
         customFile().writeText(arr.toString())
@@ -88,7 +101,13 @@ class ModelStore private constructor(private val ctx: Context) {
 
     fun find(id: String): ModelEntry? = all().firstOrNull { it.id == id }
 
-    fun fileFor(m: ModelEntry): File = File(modelsDir(ctx), m.file)
+    /** 加载入口文件：多分片时为第一片（llama.cpp 按命名自动拼接其余分片）。 */
+    fun fileFor(m: ModelEntry): File =
+        File(modelsDir(ctx), if (m.parts.isNotEmpty()) m.parts[0] else m.file)
+
+    /** 全部数据文件（单文件时为自身）。 */
+    fun filesFor(m: ModelEntry): List<File> =
+        if (m.parts.isNotEmpty()) m.parts.map { File(modelsDir(ctx), it) } else listOf(fileFor(m))
 
     // 预设体积可能是估算值；下载校验通过后记录真实大小。
     private fun actualPrefs() = ctx.getSharedPreferences("model_sizes", Context.MODE_PRIVATE)
@@ -98,6 +117,13 @@ class ModelStore private constructor(private val ctx: Context) {
     }
 
     fun isDownloaded(m: ModelEntry): Boolean {
+        // 多分片：全部分片存在且非空即可（真实完整性由加载时 GGUF 校验兜底）。
+        if (m.parts.isNotEmpty()) {
+            return m.parts.all {
+                val p = File(modelsDir(ctx), it)
+                p.exists() && p.length() > 0L
+            }
+        }
         val f = fileFor(m)
         if (!f.exists() || f.length() == 0L) return false
         if (m.bytes > 0 && f.length() == m.bytes) return true
@@ -118,18 +144,14 @@ class ModelStore private constructor(private val ctx: Context) {
     }
 
     fun delete(m: ModelEntry) {
-        fileFor(m).delete()
-        File(modelsDir(ctx), m.file + ".part").delete()
+        for (f in filesFor(m)) {
+            f.delete()
+            File(f.parentFile, f.name + ".part").delete()
+        }
+        actualPrefs().edit().remove(m.id).apply()
         if (!m.builtin) {
             custom.removeAll { it.id == m.id }
-            val arr = JSONArray()
-            for (c in custom) {
-                val o = JSONObject()
-                o.put("id", c.id); o.put("name", c.name); o.put("quant", c.quant)
-                o.put("bytes", c.bytes); o.put("repo", c.repo); o.put("file", c.file); o.put("rec", c.rec)
-                arr.put(o)
-            }
-            customFile().writeText(arr.toString())
+            persistCustom()
         }
     }
 

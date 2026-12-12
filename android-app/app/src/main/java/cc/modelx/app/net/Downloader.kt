@@ -27,6 +27,19 @@ object Downloader {
         token: String?,
         onProgress: (Int) -> Unit,
     ) {
+        downloadBytes(key, url, dest, token) { done, total ->
+            if (total > 0L) onProgress((done * 100L / total).toInt().coerceAtMost(100))
+        }
+    }
+
+    /** 同上，但回调原始字节数（已下/总长），用于多分片合并进度。 */
+    fun downloadBytes(
+        key: String,
+        url: String,
+        dest: File,
+        token: String?,
+        onProgressBytes: (Long, Long) -> Unit,
+    ) {
         val holder = arrayOfNulls<HttpURLConnection>(1)
         synchronized(cancels) {
             cancels[key] = {
@@ -63,7 +76,7 @@ object Downloader {
                     val serverTotal: Long =
                         if (cr != null) cr.substringAfter("/", "").trim().toLongOrNull() ?: -1L else -1L
                     if (serverTotal > 0L && start >= serverTotal) {
-                        onProgress(100)
+                        onProgressBytes(start, start)
                         return // 目标文件已是完整内容；由调用方做内容校验
                     }
                     dest.delete()
@@ -103,13 +116,10 @@ object Downloader {
                         out.write(buf, 0, n)
                         done = done + n.toLong()
                         if (total > 0L) {
-                            var pct: Int = (done * 100L / total).toInt()
-                            if (pct > 100) {
-                                pct = 100
-                            }
+                            val pct: Int = (done * 100L / total).toInt().coerceAtMost(100)
                             if (pct != lastPct) {
                                 lastPct = pct
-                                onProgress(pct)
+                                onProgressBytes(done, total)
                             }
                         }
                     }

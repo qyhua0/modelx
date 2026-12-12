@@ -18,8 +18,11 @@
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/list"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:clipToPadding="false" android:paddingTop="8dp" android:paddingBottom="8dp"/>
-    <com.google.android.material.button.MaterialButton android:id="@+id/btnHf"
-        style="@style/Widget.Material3.Button.OutlinedButton.Icon"
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="12dp"
-        app:cornerRadius="16dp" app:icon="@drawable/ic_models" android:text="@string/hf_search"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_margin="12dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnHf"
+            style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            app:cornerRadius="16dp" app:icon="@drawable/ic_models" android:text="@string/hf_search"/>
+    </LinearLayout>
 </LinearLayout>
