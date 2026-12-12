@@ -11,6 +11,10 @@
             app:cornerRadius="20dp" android:paddingStart="12dp" android:paddingEnd="12dp"
             android:textSize="12sp" android:text="@string/sessions_short"/>
         <com.google.android.material.button.MaterialButton style="@style/Widget.Material3.Button.TonalButton"
+            android:id="@+id/btnSearch" android:layout_width="46dp" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" app:cornerRadius="20dp" android:paddingStart="12dp" android:paddingEnd="12dp"
+            android:textSize="12sp" android:text="🔍"/>
+        <com.google.android.material.button.MaterialButton style="@style/Widget.Material3.Button.TonalButton"
             android:id="@+id/chipPal" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginStart="8dp" android:singleLine="true" android:ellipsize="end" app:cornerRadius="20dp"
             android:paddingStart="12dp" android:paddingEnd="12dp" android:textSize="11sp" android:text="Pal"/>

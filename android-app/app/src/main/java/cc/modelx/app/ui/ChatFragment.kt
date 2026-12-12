@@ -8,7 +8,9 @@ package cc.modelx.app.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
+import android.util.TypedValue
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -56,6 +58,8 @@ class ChatFragment : Fragment() {
     private var streaming = false
     private var livePos = -1
     private var lastSaveNs = 0L
+    // 用户手动上滑阅读历史时取消自动跟随，避免被流式输出拉回底部。
+    private var stickToBottom = true
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View =
         i.inflate(R.layout.fragment_chat, c, false)
@@ -79,6 +83,12 @@ class ChatFragment : Fragment() {
         (list.itemAnimator as? androidx.recyclerview.widget.SimpleItemAnimator)
             ?.supportsChangeAnimations = false
         list.adapter = adapter
+        // 滚动到底部即恢复自动跟随，上滑即暂停跟随。
+        list.addOnScrollListener(object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+            override fun onScrolled(rv: androidx.recyclerview.widget.RecyclerView, dx: Int, dy: Int) {
+                stickToBottom = !rv.canScrollVertically(1)
+            }
+        })
         val emptyState = view.findViewById<View>(R.id.emptyState)
         adapter.registerAdapterDataObserver(object : androidx.recyclerview.widget.RecyclerView.AdapterDataObserver() {
             override fun onChanged() { emptyState.visibility = if (adapter.itemCount == 0) View.VISIBLE else View.GONE }
@@ -103,6 +113,7 @@ class ChatFragment : Fragment() {
         }
         view.findViewById<View>(R.id.btnNewChat).setOnClickListener { newChat() }
         view.findViewById<View>(R.id.btnSessions).setOnClickListener { showSessions() }
+        view.findViewById<View>(R.id.btnSearch)?.setOnClickListener { showSearch() }
         chipPal.setOnClickListener { pickPal() }
         chipModel.setOnClickListener { modelChipClicked() }
         updateChips()
@@ -126,6 +137,7 @@ class ChatFragment : Fragment() {
             messages.remove(tail)
         }
         livePos = -1
+        stickToBottom = true
         adapter.notifyDataSetChanged()
         scrollBottom()
         updateChips()
@@ -216,12 +228,21 @@ class ChatFragment : Fragment() {
     }
 
     private fun sessionMenu(meta: ChatStore.SessionMeta, onDone: () -> Unit = {}) {
-        val items = arrayOf(getString(R.string.rename), getString(R.string.delete))
+        val items = arrayOf(
+            getString(R.string.rename),
+            getString(R.string.export_chat),
+            getString(R.string.session_params),
+            getString(R.string.delete),
+        )
         AlertDialog.Builder(requireContext())
             .setTitle(meta.title)
             .setItems(items) { _, which ->
                 val store = ChatStore.get(requireContext())
-                if (which == 0) {
+                if (which == 1) {
+                    exportSession(meta.id, meta.title)
+                } else if (which == 2) {
+                    editSessionParams(meta.id)
+                } else if (which == 0) {
                     val et = EditText(requireContext())
                     et.setText(meta.title)
                     AlertDialog.Builder(requireContext())
@@ -252,6 +273,134 @@ class ChatFragment : Fragment() {
                 }
             }
             .show()
+    }
+
+    /** 把会话导出为 Markdown 文本并分享（保存/转发交给系统分享面板）。 */
+    private fun exportSession(id: String, title: String) {
+        val msgs = ChatStore.get(requireContext()).load(id)
+        if (msgs.isEmpty()) {
+            Toast.makeText(requireContext(), R.string.export_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val sb = StringBuilder("# ").append(title).append("\n\n")
+        val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+        sb.append("_ModelX · ").append(fmt.format(java.util.Date())).append("_\n\n")
+        for (m in msgs) {
+            if (m.content.isBlank()) continue
+            sb.append(if (m.role == "user") "### 👤 我" else "### 🤖 AI").append("\n\n")
+                .append(m.content).append("\n\n")
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, title)
+            putExtra(Intent.EXTRA_TEXT, sb.toString())
+        }
+        startActivity(Intent.createChooser(intent, getString(R.string.export_chat)))
+    }
+
+    /** 会话级采样参数：留空/重置则沿用全局默认。 */
+    private fun editSessionParams(sessionId: String) {
+        val ctx = requireContext()
+        val st = Settings.get(ctx)
+        val p = ChatStore.get(ctx).getParams(sessionId)
+        val etTemp = EditText(ctx).apply { inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL; hint = getString(R.string.hint_temp); setText(p?.optDouble("temp")?.toString() ?: "") }
+        val etTopK = EditText(ctx).apply { inputType = android.text.InputType.TYPE_CLASS_NUMBER; hint = getString(R.string.hint_topk); setText(p?.optInt("topk")?.takeIf { it > 0 }?.toString() ?: "") }
+        val etTopP = EditText(ctx).apply { inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL; hint = getString(R.string.hint_topp); setText(p?.optDouble("topp")?.toString() ?: "") }
+        val etMinP = EditText(ctx).apply { inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL; hint = getString(R.string.hint_minp); setText(p?.optDouble("minp")?.toString() ?: "") }
+        val etMax = EditText(ctx).apply { inputType = android.text.InputType.TYPE_CLASS_NUMBER; hint = getString(R.string.hint_maxtokens); setText(p?.optInt("max_tokens")?.takeIf { it > 0 }?.toString() ?: "") }
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        val box = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, 0)
+            addView(etTemp); addView(etTopK); addView(etTopP); addView(etMinP); addView(etMax)
+        }
+        val scroll = android.widget.ScrollView(ctx).apply { addView(box) }
+        AlertDialog.Builder(ctx)
+            .setTitle(R.string.session_params)
+            .setView(scroll)
+            .setNeutralButton(R.string.use_global) { _, _ ->
+                ChatStore.get(ctx).setParams(sessionId, null)
+                Toast.makeText(ctx, R.string.params_cleared, Toast.LENGTH_SHORT).show()
+            }
+            .setPositiveButton(R.string.ok) { _, _ ->
+                val o = org.json.JSONObject()
+                etTemp.text.toString().toFloatOrNull()?.let { o.put("temp", it) }
+                etTopK.text.toString().toIntOrNull()?.let { if (it > 0) o.put("topk", it) }
+                etTopP.text.toString().toFloatOrNull()?.let { o.put("topp", it) }
+                etMinP.text.toString().toFloatOrNull()?.let { o.put("minp", it) }
+                etMax.text.toString().toIntOrNull()?.let { if (it > 0) o.put("max_tokens", it) }
+                ChatStore.get(ctx).setParams(sessionId, if (o.length() > 0) o else null)
+                Toast.makeText(ctx, R.string.params_saved, Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /** 当前会话生效的采样参数：会话覆盖优先，缺项回退全局。 */
+    private fun effectiveSampling(): Engine.Sampling {
+        val s = Settings.get(requireContext()).sampling()
+        val p = ChatStore.get(requireContext()).getParams(sessionId) ?: return s
+        if (p.has("temp")) s.temp = p.getDouble("temp").toFloat()
+        if (p.optInt("topk", 0) > 0) s.topK = p.getInt("topk")
+        if (p.has("topp")) s.topP = p.getDouble("topp").toFloat()
+        if (p.has("minp")) s.minP = p.getDouble("minp").toFloat()
+        if (p.optInt("max_tokens", 0) > 0) s.maxTokens = p.getInt("max_tokens")
+        return s
+    }
+
+    /** 会话内消息搜索：列出命中片段，点击跳转定位。 */
+    private fun showSearch() {
+        if (messages.isEmpty()) {
+            Toast.makeText(requireContext(), R.string.export_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val ctx = requireContext()
+        val et = EditText(ctx).apply { hint = getString(R.string.search_hint) }
+        val lv = ListView(ctx)
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        val box = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, 0)
+            addView(et)
+            addView(lv)
+        }
+        val dialog = AlertDialog.Builder(ctx).setView(box).create()
+        val hits = ArrayList<Pair<Int, String>>()
+        val la = ArrayAdapter(ctx, android.R.layout.simple_list_item_1, ArrayList(hits.map { it.second }))
+        lv.adapter = la
+        fun refresh() {
+            val q = et.text.toString().trim()
+            hits.clear()
+            if (q.isNotEmpty()) {
+                for ((i, m) in messages.withIndex()) {
+                    val idx = m.content.indexOf(q, ignoreCase = true)
+                    if (idx >= 0) {
+                        val from = (idx - 12).coerceAtLeast(0)
+                        val snip = m.content.substring(from, (idx + q.length + 30).coerceAtMost(m.content.length))
+                            .replace("\n", " ")
+                        val who = if (m.role == "user") "👤" else "🤖"
+                        hits.add(i to "$who ${if (from > 0) "…" else ""}$snip…")
+                    }
+                }
+            }
+            la.clear()
+            la.addAll(hits.map { it.second })
+            la.notifyDataSetChanged()
+        }
+        et.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) = refresh()
+        })
+        lv.setOnItemClickListener { _, _, pos, _ ->
+            dialog.dismiss()
+            val target = hits[pos].first
+            (list.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(target, 80)
+            // 短暂高亮命中消息。
+            list.postDelayed({ adapter.notifyItemChanged(target, "flash") }, 40)
+            list.postDelayed({ adapter.notifyItemChanged(target, "flash") }, 1600)
+        }
+        dialog.show()
     }
 
     private fun switchSession(id: String) {
@@ -375,6 +524,8 @@ class ChatFragment : Fragment() {
     private fun generate() {
         if (streaming) return
         streaming = true
+        // 新一轮生成开始：恢复跟随底部。
+        stickToBottom = true
         btnSend.icon = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.ic_stop)
         view?.keepScreenOn = true
         val rt = ModelXApp.runtime
@@ -388,7 +539,8 @@ class ChatFragment : Fragment() {
         livePos = messages.size - 1
         adapter.notifyItemInserted(messages.size - 1)
         lastSaveNs = System.nanoTime()
-        rt.generate(engMsgs, Settings.get(requireContext()).sampling(),
+        val genStart = android.os.SystemClock.elapsedRealtime()
+        rt.generate(engMsgs, effectiveSampling(),
             object : cc.modelx.app.engine.LlamaRuntime.GenCb {
                 override fun onToken(piece: String) {
                     activity?.runOnUiThread {
@@ -408,6 +560,7 @@ class ChatFragment : Fragment() {
                     activity?.runOnUiThread {
                         live.content = fullText
                         live.tps = genTps
+                        live.durMs = android.os.SystemClock.elapsedRealtime() - genStart
                         streaming = false
                         livePos = -1
                         btnSend.icon = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.ic_send)
@@ -484,7 +637,8 @@ class ChatFragment : Fragment() {
     }
 
     private fun scrollBottom() {
-        if (adapter.itemCount > 0) list.scrollToPosition(adapter.itemCount - 1)
+        if (!stickToBottom || adapter.itemCount == 0) return
+        list.scrollToPosition(adapter.itemCount - 1)
     }
 
     inner class MsgAdapter : RecyclerView.Adapter<MsgAdapter.VH>() {
@@ -516,12 +670,23 @@ class ChatFragment : Fragment() {
                 if (position in messages.indices) h.bubble.text = messages[position].content
                 return
             }
+            if (payloads.contains("flash")) {
+                // 搜索结果定位时的短暂高亮。
+                h.bubble.setBackgroundColor(0x33FFB300)
+                h.itemView.postDelayed({ h.bubble.setBackgroundColor(0x00000000) }, 900)
+                return
+            }
             onBindViewHolder(h, position)
         }
 
         override fun onBindViewHolder(h: VH, position: Int) {
             val m = messages[position]
             val isUser = m.role == "user"
+            // 字号调节：在布局基准 15sp 上乘以用户设置倍率。
+            val scale = Settings.get(requireContext()).chatFontScale
+            if (scale != 1.0f) {
+                h.bubble.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f * scale)
+            }
             h.itemView.setTag(R.id.bubble, position)
             if (!isUser && position != livePos) {
                 // 已完成的 assistant 消息渲染 Markdown（按内容缓存）。
@@ -541,7 +706,11 @@ class ChatFragment : Fragment() {
             } else {
                 h.avatarL?.text = PalStore.get(requireContext()).get(palId).name.take(1)
             }
-            h.meta.text = if (m.role == "assistant" && m.tps > 0) getString(R.string.gen_tps, Util.fps(m.tps)) else ""
+            h.meta.text = if (m.role == "assistant" && m.tps > 0) {
+                if (m.durMs > 0) getString(R.string.gen_tps, Util.fps(m.tps)) +
+                        " · " + String.format(Locale.getDefault(), "%.1fs", m.durMs / 1000.0)
+                else getString(R.string.gen_tps, Util.fps(m.tps))
+            } else ""
         }
     }
 }

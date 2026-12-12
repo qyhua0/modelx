@@ -10,7 +10,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-data class Msg(var role: String, var content: String, var tps: Double = 0.0) {
+data class Msg(var role: String, var content: String, var tps: Double = 0.0, var durMs: Long = 0L) {
     // 已渲染 Markdown 缓存（不落盘；内容变化即失效）。
     @Transient
     var mdSrc: String? = null
@@ -68,7 +68,7 @@ class ChatStore private constructor(private val ctx: Context) {
             val out = ArrayList<Msg>()
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
-                out.add(Msg(o.getString("role"), o.getString("content"), o.optDouble("tps", 0.0)))
+                out.add(Msg(o.getString("role"), o.getString("content"), o.optDouble("tps", 0.0), o.optLong("dur", 0L)))
             }
             out
         } catch (_: Exception) {
@@ -87,6 +87,7 @@ class ChatStore private constructor(private val ctx: Context) {
         val derived = messages.firstOrNull { it.role == "user" }?.content?.take(40) ?: "New chat"
         o.put("title", prev.optString("customTitle").ifEmpty { derived })
         if (prev.has("customTitle")) o.put("customTitle", prev.optString("customTitle"))
+        if (prev.has("params")) o.put("params", prev.getJSONObject("params"))
         o.put("palId", palId)
         o.put("created", prev.optLong("created", System.currentTimeMillis()))
         o.put("updated", System.currentTimeMillis())
@@ -96,10 +97,29 @@ class ChatStore private constructor(private val ctx: Context) {
             mo.put("role", m.role)
             mo.put("content", m.content)
             mo.put("tps", m.tps)
+            mo.put("dur", m.durMs)
             arr.put(mo)
         }
         o.put("messages", arr)
         f.writeText(o.toString())
+    }
+
+    /** 会话级采样参数（B7）：null 表示沿用全局默认。 */
+    fun getParams(id: String): JSONObject? = try {
+        JSONObject(File(dir, "$id.json").readText()).optJSONObject("params")
+    } catch (_: Exception) {
+        null
+    }
+
+    fun setParams(id: String, params: JSONObject?) {
+        try {
+            val f = File(dir, "$id.json")
+            if (!f.exists()) return
+            val o = JSONObject(f.readText())
+            if (params == null) o.remove("params") else o.put("params", params)
+            f.writeText(o.toString())
+        } catch (_: Exception) {
+        }
     }
 
     fun rename(id: String, title: String) {
