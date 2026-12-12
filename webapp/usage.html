@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>使用说明 - ModelX</title>
+<meta name="description" content="ModelX 使用说明：安装、模型下载与适配、聊天、会话管理、OpenAI 兼容 API 与密钥、常见问题。">
+<style>
+:root{--g:#1e7a52;--gd:#155d3f;--gl:#e6f2ea;--ink:#1c2b24;--ink2:#5a6b62;--bg:#f4f7f4;--card:#fff;--red:#c0392b;--warn:#b7791f}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.8}
+a{color:var(--gd)}
+header{position:sticky;top:0;background:rgba(244,247,244,.92);backdrop-filter:blur(8px);border-bottom:1px solid #e3e9e4;z-index:9}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+.logo{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;color:var(--gd);text-decoration:none}
+nav a{color:var(--ink2);text-decoration:none;margin-left:22px;font-size:14px}
+nav a:hover{color:var(--gd)}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+.layout{display:flex;gap:36px;padding:36px 0 60px}
+aside{flex:0 0 200px;position:sticky;top:78px;align-self:flex-start;font-size:14px}
+aside a{display:block;color:var(--ink2);text-decoration:none;padding:5px 10px;border-left:2px solid #dde6df}
+aside a:hover{color:var(--gd);border-color:var(--g)}
+main{flex:1;min-width:0}
+h1{font-size:28px;margin-bottom:6px}
+p.lead{color:var(--ink2);margin-bottom:28px}
+h2{font-size:21px;margin:40px 0 12px;padding-top:8px}
+h3{font-size:16px;margin:18px 0 8px}
+p{margin-bottom:10px}
+.card{background:var(--card);border:1px solid #e5ece7;border-radius:14px;padding:18px 20px;margin:14px 0}
+.shot{background:#0f1713;border-radius:18px;overflow:hidden;border:6px solid #17251e;margin:14px 0;max-width:300px}
+.shot img{width:100%;display:block}
+.shotcap{color:var(--ink2);font-size:12.5px;text-align:center;margin-bottom:18px}
+.shots{display:flex;gap:18px;flex-wrap:wrap}
+.shots .col{flex:1;min-width:200px;max-width:300px}
+pre{background:#122019;color:#bfe6d0;border-radius:12px;padding:16px;font-size:12.8px;overflow-x:auto;line-height:1.7;margin:12px 0}
+code{background:#e4ede7;padding:1px 6px;border-radius:6px;font-size:.92em}
+pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px;margin:12px 0}
+th,td{padding:9px 12px;border-bottom:1px solid #eef2ef;text-align:left;vertical-align:top}
+th{background:var(--gl);color:var(--gd)}
+.ok{color:#1e7a52;font-weight:700}.no{color:var(--red);font-weight:700}.warn{color:var(--warn);font-weight:700}
+.note{border-left:4px solid var(--g);background:var(--gl);border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:14px}
+.warnbox{border-left:4px solid var(--warn);background:#fdf6e7;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:14px}
+.btn{display:inline-block;background:var(--g);color:#fff;padding:10px 24px;border-radius:12px;text-decoration:none;font-weight:600}
+footer{padding:24px 0 40px;border-top:1px solid #e3e9e4;color:var(--ink2);font-size:13px;text-align:center}
+@media (max-width:760px){aside{display:none}.shots .col{max-width:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="./">⚡ ModelX</a>
+  <nav><a href="./index.html">首页</a><a href="./index.html#features">功能</a><a href="#api">API</a><a href="#faq">FAQ</a></nav>
+</div></header>
+
+<div class="wrap layout">
+<aside>
+  <a href="#install">1. 安装</a>
+  <a href="#models">2. 模型下载</a>
+  <a href="#compat">3. 适配检测</a>
+  <a href="#chat">4. 聊天与统计</a>
+  <a href="#sessions">5. 会话管理</a>
+  <a href="#settings">6. 外观与采样</a>
+  <a href="#api">7. OpenAI API</a>
+  <a href="#faq">8. 常见问题</a>
+</aside>
+<main>
+<h1>使用说明</h1>
+<p class="lead">ModelX v1.1.0 · Android 8.0+（arm64-v8a）· 完全离线推理</p>
+
+<h2 id="install">1. 安装</h2>
+<div class="card">
+<p>下载 APK 直接安装：<a href="https://get.modelx.top/modelx-1.1.0-test7.apk"><b>modelx-1.1.0-test7.apk</b></a>（约 32 MB）。首次启动会显示本机芯片与内存，并给出「适合本机」的模型大小上限（默认内存的 60%）。</p>
+<div class="warnbox">模型文件通常 0.3–8 GB，建议在 Wi-Fi 下下载；8GB 内存手机推荐 ≤ 4.5GB 的 Q4 量化模型。</div>
+</div>
+
+<h2 id="models">2. 模型下载</h2>
+<p>「模型库」页内置按内存分级的推荐模型，点「下载」即可，后台下载切页不中断、支持断点续传，列表中实时显示百分比。</p>
+<p>底部「☁ 搜索 Hugging Face」打开搜索弹窗：<b>输入关键词搜索</b>，同时自动加载 🔥 <b>热门趋势榜（最多 10 个）</b>追加在列表底部，两个入口合成一个搜索框。</p>
+<div class="shots">
+  <div class="col"><div class="shot"><img src="img/models.jpg" alt="模型库" loading="lazy"></div><div class="shotcap">模型库：按内存推荐 + 适配徽标</div></div>
+  <div class="col"><div class="shot"><img src="img/search-trending.jpg" alt="搜索与热门" loading="lazy"></div><div class="shotcap">搜索弹窗：结果在前，🔥热门追加</div></div>
+</div>
+<h3>多分片模型</h3>
+<p>形如 <code>xxx.00001-of-00005.gguf</code> 的多分片仓库会归组显示为「N 分片 · 总大小」一个条目，按顺序下载并自动合并成一个完整 GGUF。</p>
+
+<h2 id="compat">3. 适配检测</h2>
+<p>内置引擎（llama.cpp b12431）支持 llama / qwen2 / qwen3 / gemma / phi3 / gpt-oss 等主流架构，不支持 Qwen4 等太新的架构与多模态。列表里每个模型都会异步检测并标注：</p>
+<table>
+<tr><th>标识</th><th>含义</th></tr>
+<tr><td class="ok">✓ 适配（qwen2）</td><td>本机引擎可加载运行，括号内为检测到的架构</td></tr>
+<tr><td class="no">✕ 不适配（qwen4exp）</td><td>引擎不支持该架构，下载后无法加载</td></tr>
+<tr><td class="warn">检测适配中…</td><td>正在读取模型头部（仅拉前 512KB，不占流量大头）</td></tr>
+</table>
+<p>点击「✕ 不适配」的模型时，会先弹窗说明原因，确认后才开始下载，避免下载几 GB 却跑不起来。</p>
+<div class="shots">
+  <div class="col"><div class="shot"><img src="img/compat.jpg" alt="不适配提示" loading="lazy"></div><div class="shotcap">不适配下载前明确提示原因</div></div>
+</div>
+<div class="note">已下载到本地的模型也会检测：直接读本地 GGUF 文件头，秒出结果。</div>
+
+<h2 id="chat">4. 聊天与统计</h2>
+<p>加载模型后即可离线对话。每条回复下方显示 <b>生成速度（tok/s）与耗时</b>。输出过程中可自由上滑阅读历史，不会被强行拉回底部；滑回底部后恢复自动跟随。生成中可点停止，参数可随时调整。</p>
+<div class="shots">
+  <div class="col"><div class="shot"><img src="img/chat-light.jpg" alt="聊天" loading="lazy"></div><div class="shotcap">聊天 · 回复下方为速度/耗时</div></div>
+  <div class="col"><div class="shot"><img src="img/chat-dark.jpg" alt="深色模式" loading="lazy"></div><div class="shotcap">深色模式</div></div>
+</div>
+
+<h2 id="sessions">5. 会话管理</h2>
+<p>顶部「☰」打开会话列表：支持<b>会话搜索</b>；每条会话长按（⋯）菜单可 <b>重命名 / 导出分享（Markdown）/ 本会话参数 / 删除</b>。「本会话参数」可为不同会话保存独立的 temperature、top_p 等采样参数。</p>
+<div class="shots">
+  <div class="col"><div class="shot"><img src="img/drawer.jpg" alt="会话列表" loading="lazy"></div><div class="shotcap">会话侧边栏</div></div>
+  <div class="col"><div class="shot"><img src="img/export.jpg" alt="导出分享" loading="lazy"></div><div class="shotcap">导出分享为 Markdown</div></div>
+</div>
+<p>聊天页顶部另有「🔍」按钮，可在<b>当前会话内</b>搜索关键词并跳转定位。</p>
+
+<h2 id="settings">6. 外观与采样</h2>
+<p>设置页可调整采样参数（temp / top-k / top-p / min-p / 重复惩罚）、运行时参数（上下文长度、线程数、mmap）、外观（跟随系统 / 浅色 / 深色，三档聊天字号），以及 Hugging Face 加速端点与 Token（默认 hf-mirror.com，国内直连可用）。</p>
+<p>「退到后台自动卸载模型」可在内存紧张时释放内存；「启动时自动重新加载上次模型」开机即用。</p>
+
+<h2 id="api">7. OpenAI 兼容 API</h2>
+<p>设置页打开「本机 OpenAI 兼容 API」（端口 <code>18180</code>），加载模型后，<b>同一 Wi-Fi</b> 下的电脑 / 其他设备即可像调用 OpenAI 一样调用手机上的模型。设置页地址栏会显示手机 IP。</p>
+<h3>API 密钥（推荐设置）</h3>
+<p>「API 密钥」输入框可<b>粘贴自定义密钥</b>或点「<b>随机生成</b>」（生成 <code>sk-modelx-</code> 开头的 32 位随机串），保存后生效；<b>留空 = 不鉴权</b>（局域网裸奔，内网测试方便）。</p>
+<p>设置密钥后，所有 <code>/v1/*</code> 请求必须携带 <code>Authorization: Bearer 密钥</code>，缺失或错误返回 <code>401 authentication_error</code>；<code>/health</code> 探活不鉴权。</p>
+<pre><code># 探活（不鉴权）
+curl http://手机IP:18180/health
+
+# 模型列表（需密钥）
+curl http://手机IP:18180/v1/models \
+  -H "Authorization: Bearer ***"
+
+# 聊天补全（流式）
+curl http://手机IP:18180/v1/chat/completions \
+  -H "Authorization: Bearer ***" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"local","stream":true,"messages":[{"role":"user","content":"你好"}]}'</code></pre>
+<div class="shots">
+  <div class="col"><div class="shot"><img src="img/settings.jpg" alt="设置与API" loading="lazy"></div><div class="shotcap">设置页：API 开关 + 地址 + 密钥生成</div></div>
+</div>
+<div class="note">同一时刻只处理一个生成请求；引擎忙时返回 <code>409 engine busy</code>，稍后重试即可。</div>
+
+<h2 id="faq">8. 常见问题</h2>
+<div class="card">
+<h3>下载很慢？</h3>
+<p>默认走 hf-mirror.com 国内镜像；有代理/Token 可在设置里换 Hugging Face 官方端点。</p>
+<h3>模型加载失败 / 闪退？</h3>
+<p>多因内存不足：换更小量化（Q4_K_M 起步），或开启「退到后台自动卸载」。提示加载失败时会给出设备信息与「删除并重新下载」快捷操作。</p>
+<h3>API 连不上？</h3>
+<p>确认手机与电脑在同一 Wi-Fi、设置页 API 已开启且地址显示了 IP；返回 401 说明密钥不对；返回 400 no model loaded 说明还没加载模型。</p>
+<h3>返回键行为？</h3>
+<p>抽屉打开时按返回先关抽屉；主界面需 2 秒内连按两次返回才退出（有提示），防止误触。</p>
+<h3>模型文件存在哪？</h3>
+<p>应用私有目录内，删除模型请用模型库的「删除」按钮，可重新下载。</p>
+</div>
+
+<p style="margin-top:30px"><a class="btn" href="https://get.modelx.top/modelx-1.1.0-test7.apk">📥 下载最新版 APK</a></p>
+</main>
+</div>
+<footer>ModelX · 端侧智能 On-device AI · <a href="./index.html">返回首页</a></footer>
+</body>
+</html>
